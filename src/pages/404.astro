@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="找不到此頁面（404）"
+  pageTitle="找不到此頁面（404）｜宏達食品材料行"
+  description="您造訪的頁面不存在或已移除，請返回宏達食品材料行官方頁面。"
+  is404={true}
+>
+  <p>您造訪的網址輸入有誤或頁面已下架，請從下方連結返回宏達食品材料行官方頁面：</p>
+  <ul>
+    <li><a href="/">返回宏達食品材料行首頁（門市資訊與電話）</a></li>
+    <li><a href="/products/">查看食品材料與免洗批發品項分類</a></li>
+    <li><a href="/location/">查看崇學路地址與營業時間</a></li>
+    <li><a href="/faq/">查看現場採購常見問題 FAQ</a></li>
+  </ul>
+</BaseLayout>

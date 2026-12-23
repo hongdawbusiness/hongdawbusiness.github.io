@@ -1,0 +1,265 @@
+---
+import { siteConfig } from '../site.config.mjs';
+
+const props = Astro.props.frontmatter ?? Astro.props;
+const {
+  title = siteConfig.siteName,
+  pageTitle = '',
+  breadcrumbLabel = '',
+  description = siteConfig.defaultDescription,
+  summary = '',
+  datePublished = '2026-12-23',
+  lastmod = '2026-12-23',
+  robots = 'index, follow',
+  schema_type = 'Article',
+  image = '',
+  faqs = [],
+  isHome = false,
+  is404 = false,
+} = props;
+
+function normalizeDate(val) {
+  if (val instanceof Date) return val.toISOString().slice(0, 10);
+  return String(val ?? '').trim().slice(0, 10);
+}
+
+const formattedPublished = normalizeDate(datePublished);
+const formattedLastmod = normalizeDate(lastmod);
+
+const fullTitle = pageTitle || (isHome ? title : `${title}｜${siteConfig.siteName}`);
+
+const rawPath = Astro.url.pathname || '/';
+const currentPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const baseSite = Astro.site ?? new URL(`${siteConfig.siteUrl}/`);
+const homeURL = new URL('/', baseSite).toString();
+const canonicalURL = new URL(currentPath, baseSite).toString();
+
+const rawImage = image || siteConfig.business.defaultImage || '';
+const absoluteImageURL = rawImage ? new URL(rawImage, baseSite).toString() : '';
+
+const biz = siteConfig.business;
+const bizId = `${homeURL}#localbusiness`;
+
+function buildLocalBusinessNode() {
+  const node = {
+    '@type': 'LocalBusiness',
+    '@id': bizId,
+    name: biz.name,
+    alternateName: biz.alternateName,
+    taxID: biz.taxID,
+    description: siteConfig.defaultDescription,
+    url: homeURL,
+    telephone: biz.telephoneIntl,
+    paymentAccepted: biz.paymentAccepted,
+    currenciesAccepted: biz.currenciesAccepted,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: biz.address.streetAddress,
+      addressLocality: biz.address.addressLocality,
+      postalCode: biz.address.postalCode,
+      addressCountry: biz.address.addressCountry,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: biz.geo.latitude,
+      longitude: biz.geo.longitude,
+    },
+    openingHoursSpecification: biz.openingHoursSpecification,
+  };
+  if (absoluteImageURL) node.image = absoluteImageURL;
+  if (Array.isArray(biz.sameAs) && biz.sameAs.length > 0) node.sameAs = biz.sameAs;
+  return node;
+}
+
+function buildBreadcrumbNode() {
+  const label = breadcrumbLabel || title;
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: '首頁',
+        item: homeURL,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: label,
+        item: canonicalURL,
+      },
+    ],
+  };
+}
+
+function buildSchemaGraph() {
+  const graph = [];
+  const resolvedType = isHome ? 'LocalBusiness' : schema_type;
+
+  if (isHome || resolvedType === 'LocalBusiness') {
+    graph.push(buildLocalBusinessNode());
+    if (isHome) {
+      graph.push({
+        '@type': 'WebSite',
+        '@id': `${homeURL}#website`,
+        name: `${biz.name}（${biz.alternateName}）`,
+        url: homeURL,
+        publisher: { '@id': bizId },
+      });
+    } else {
+      graph.push(buildBreadcrumbNode());
+    }
+  } else if (resolvedType === 'FAQPage' && Array.isArray(faqs) && faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${canonicalURL}#faq`,
+      url: canonicalURL,
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    });
+    graph.push(buildBreadcrumbNode());
+  } else if (resolvedType === 'Article' || resolvedType === 'BlogPosting' || resolvedType === 'TechArticle') {
+    const articleNode = {
+      '@type': resolvedType,
+      headline: title,
+      description,
+      author: {
+        '@type': 'Organization',
+        name: siteConfig.authorName,
+        url: homeURL,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: siteConfig.authorName,
+        url: homeURL,
+      },
+      datePublished: formattedPublished,
+      dateModified: formattedLastmod,
+      url: canonicalURL,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalURL,
+      },
+    };
+    if (absoluteImageURL) articleNode.image = absoluteImageURL;
+    graph.push(articleNode);
+    graph.push(buildBreadcrumbNode());
+  } else {
+    graph.push({
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonicalURL,
+      dateModified: formattedLastmod,
+    });
+    graph.push(buildBreadcrumbNode());
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+const safeJsonLd = JSON.stringify(buildSchemaGraph(), null, 2).replace(/</g, '\\u003c');
+const currentCrumb = breadcrumbLabel || title;
+---
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content={is404 ? 'noindex, follow' : robots} />
+  {!is404 && <meta name="last-modified" content={formattedLastmod} />}
+  {!is404 && <link rel="canonical" href={canonicalURL} />}
+
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:site_name" content={siteConfig.siteName} />
+  <meta property="og:type" content={isHome ? 'website' : 'article'} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  {!is404 && <meta property="og:url" content={canonicalURL} />}
+  {absoluteImageURL && <meta property="og:image" content={absoluteImageURL} />}
+
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  {!is404 && <script type="application/ld+json" set:html={safeJsonLd} />}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">{biz.name}<span>（{biz.alternateName}）</span></a>
+      <nav aria-label="主導覽列" class="main-nav">
+        {siteConfig.navPages.map((item) => (
+          <a href={item.href} aria-current={item.href === currentPath ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {!isHome && !is404 && (
+      <nav aria-label="麵包屑導覽" class="breadcrumb">
+        <a href="/">首頁</a>
+        <span aria-hidden="true"> / </span>
+        <span>{currentCrumb}</span>
+      </nav>
+    )}
+
+    <article>
+      <h1>{title}</h1>
+      {summary && (
+        <section class="summary-box">
+          <p><strong>重點總覽：</strong>{summary}</p>
+        </section>
+      )}
+      <slot />
+
+      {Array.isArray(faqs) && faqs.length > 0 && (
+        <section class="faq-section" aria-label="常見採購問答">
+          <h2>門市與採購常見問題</h2>
+          {faqs.map((item) => (
+            <div class="faq-item">
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </div>
+          ))}
+        </section>
+      )}
+    </article>
+
+    {!is404 && (
+      <aside class="related-box" aria-label="門市快速導覽與聯絡">
+        <h2>快速導覽與門市聯絡</h2>
+        <div class="contact-strip">
+          <p><strong>地址：</strong>{biz.address.fullDisplay}｜<strong>電話：</strong><a href={biz.telephoneHref}>{biz.telephoneDisplay}</a></p>
+          <p><strong>營業：</strong>週一至五 07:30–19:00｜週六 09:00–17:00｜週日公休｜<strong>僅收現金・可開統一發票</strong></p>
+        </div>
+        <ul class="related-links">
+          {siteConfig.navPages
+            .filter((item) => item.href !== currentPath)
+            .map((item) => (
+              <li><a href={item.href}>{item.label}</a></li>
+            ))}
+        </ul>
+      </aside>
+    )}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>&copy; {new Date().getFullYear()} {biz.name}（登記名稱：{biz.alternateName}｜統一編號：{biz.taxID}）</p>
+      <p>{biz.address.fullDisplay}｜電話：<a href={biz.telephoneHref}>{biz.telephoneDisplay}</a>｜<a href="/">首頁</a>・<a href="/products/">品項分類</a>・<a href="/location/">地址與時間</a>・<a href="/faq/">常見問題</a></p>
+    </div>
+  </footer>
+</body>
+</html>

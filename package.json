@@ -1,0 +1,17 @@
+{
+  "name": "hongda-food-supply-seo-astro",
+  "type": "module",
+  "version": "2.2.1",
+  "description": "宏達食品材料行（宏達商行）官方靜態資訊與在地 SEO 網站（Astro 5 + GitHub Pages）",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "seo:audit": "node scripts/run_py.mjs scripts/github_seo_audit_and_build.py --site-dir dist --sync-robots --strict",
+    "seo:audit:prod": "node scripts/run_py.mjs scripts/github_seo_audit_and_build.py --site-dir dist --sync-robots --block-placeholders --strict",
+    "seo:test": "node scripts/run_py.mjs scripts/test_seo_gate.py"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  }
+}
