@@ -1,0 +1,69 @@
+name: Build, SEO Audit & Deploy 宏達食品材料行 to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+env:
+  # 單一事實來源：宏達專屬根倉庫網址（結尾不可加斜線 /）
+  SITE_URL: "https://hongdawbusiness.github.io"
+  # 1–20 頁固定採模式 A（單檔 sitemap.xml）；未來超過 50 頁再切 B
+  SITEMAP_MODE: "A"
+
+jobs:
+  build-audit-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 2. Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 3. Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 4. Install Dependencies & Build Astro Site
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+
+      - name: 5. Run SEO Audit Gate v2.2.1 (Strict + Block Placeholders + Sync Robots)
+        run: |
+          python3 scripts/github_seo_audit_and_build.py \
+            --site-dir dist \
+            --base-url "${{ env.SITE_URL }}" \
+            --mode "${{ env.SITEMAP_MODE }}" \
+            --min-inlinks 1 \
+            --sync-robots \
+            --block-placeholders \
+            --strict
+
+      - name: 6. Setup Pages & Upload Artifact
+        uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: 7. Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
