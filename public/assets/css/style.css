@@ -172,3 +172,76 @@ th { background: var(--surface); color: var(--primary); font-weight: 700; }
   text-align: center;
 }
 .site-footer p { margin: 0.35rem 0; }
+
+/* 門市與品項實景照片版型（固定 16:9 比例，零 CLS 版面跳動） */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.hero-figure {
+  margin: 1.1rem 0 1.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.hero-figure img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.hero-figure figcaption {
+  padding: 0.65rem 1rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.photo-grid,
+.photo-grid-2 {
+  display: grid;
+  gap: 1rem;
+  margin: 1.1rem 0 1.5rem;
+}
+.photo-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.photo-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.photo-card {
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.photo-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.photo-card figcaption {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.86rem;
+  color: var(--text);
+  line-height: 1.48;
+}
+.photo-card figcaption strong {
+  display: block;
+  color: var(--primary);
+  margin-bottom: 0.15rem;
+}
+@media (max-width: 820px) {
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .photo-grid,
+  .photo-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
