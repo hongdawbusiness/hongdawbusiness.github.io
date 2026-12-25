@@ -1,5 +1,5 @@
 // ============================================================================
-// 宏達食品材料行（宏達商行）— 全站單一事實來源設定檔
+// 宏達食品材料行（宏達商行）— 全站單一事實來源設定檔（v2.4）
 // 若未來改綁獨立自有網域，只需同步修改此處 siteUrl 與 .github/workflows/deploy-astro-seo.yml
 // ============================================================================
 const env = globalThis.process?.env ?? {};
@@ -8,6 +8,9 @@ export const siteConfig = {
   // 正式網站根網址（結尾不可加斜線 /；CI 部署時優先讀取 env.SITE_URL）
   siteUrl: (env.SITE_URL || 'https://hongdawbusiness.github.io').replace(/\/+$/, ''),
 
+  // 樣式表快取版本號（每次更動 style.css 時遞增，強制瀏覽器與 CDN 載入新版樣式）
+  cssVersion: '20261226',
+
   // Sitemap 模式：1–20 頁維持 'A'（單檔 sitemap.xml）；50 頁以上再切 'B'
   sitemapMode: (env.SITEMAP_MODE || 'A').toUpperCase(),
 
@@ -15,7 +18,7 @@ export const siteConfig = {
   alternateName: '宏達商行',
   authorName: '宏達食品材料行（宏達商行）',
   defaultDescription:
-    '宏達食品材料行位於臺南市東區崇學路170號，提供食品材料與免洗餐具批發，週一至五 07:30-19:00、週六 09:00-17:00（週日公休），僅收現金、可開立統一發票。',
+    '宏達食品材料行（統編37567267）位於臺南東區崇學路170號，專營食品材料與免洗批發；週日公休、僅收現金、可開統一發票，電話06-2607771。',
 
   // 門市結構化實體資料（100% 同步輸出至 LocalBusiness JSON-LD）
   business: {
@@ -27,6 +30,7 @@ export const siteConfig = {
     telephoneHref: 'tel:+88662607771',
     paymentAccepted: 'Cash',
     currenciesAccepted: 'TWD',
+    areaServed: '臺南市',
     address: {
       postalCode: '701',
       addressLocality: '臺南市',
@@ -53,9 +57,14 @@ export const siteConfig = {
         closes: '17:00',
       },
     ],
-    // 全站預設門市外觀代表圖（已壓縮為 1200x675 WebP，同步輸出至 LocalBusiness JSON-LD 與 og:image）
+    // 單頁預設社群分享圖（1200x675 WebP）
     defaultImage: '/assets/images/hongda-storefront-chongxue.webp',
-    // 【日後選填】若有官方 Facebook、LINE 官方帳號或 Google 商家短網址，可填入此陣列做 sameAs 實體互證
+    // LocalBusiness 多圖陣列（首頁與位置頁共用相同 #localbusiness 實體圖集，避免單頁衝突）
+    images: [
+      '/assets/images/hongda-storefront-chongxue.webp',
+      '/assets/images/hongda-store-interior-bright.webp',
+    ],
+    // 若日後有官方 Facebook、LINE 官方帳號或 Google 商家短網址，可填入此陣列做 sameAs 實體互證
     sameAs: [],
   },
 
