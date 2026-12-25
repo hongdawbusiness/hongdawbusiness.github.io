@@ -1,4 +1,4 @@
-/* 宏達食品材料行（宏達商行）輕量 RWD 樣式表｜零外部字型請求，最大化 Core Web Vitals */
+/* 宏達食品材料行（宏達商行）輕量 RWD 樣式表 v2.4｜零外部字型請求，兼顧 Core Web Vitals 與無障礙規範 */
 :root {
   --bg: #f8fafc;
   --card: #ffffff;
@@ -11,6 +11,7 @@
   --warm-bg: #fffbeb;
   --warm-border: #d97706;
   --border: #cbd5e1;
+  --focus: #d97706;
 }
 * { box-sizing: border-box; }
 body {
@@ -20,6 +21,31 @@ body {
   color: var(--text);
   background: var(--bg);
 }
+
+/* 無障礙鍵盤導覽：跳至主內容連結與高對比焦點框 */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  background: var(--warm-border);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.skip-link:focus {
+  left: 0.75rem;
+}
+a:focus-visible,
+button:focus-visible,
+main:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .site-header {
   background: var(--primary);
   color: #ffffff;
@@ -56,7 +82,7 @@ body {
   text-decoration: none;
   font-weight: 600;
   font-size: 0.95rem;
-  padding: 0.2rem 0.4rem;
+  padding: 0.2rem 0.45rem;
   border-radius: 4px;
 }
 .main-nav a:hover,
@@ -73,7 +99,7 @@ main {
   border-radius: 10px;
 }
 @media (max-width: 640px) {
-  main { margin: 0.75rem; padding: 1.2rem; }
+  main { margin: 0.75rem; padding: 1.15rem; }
 }
 .breadcrumb {
   font-size: 0.86rem;
@@ -121,6 +147,17 @@ blockquote {
   color: #78350f;
 }
 blockquote p { margin: 0; }
+
+/* 行動裝置水平捲動保護表格 */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.1rem 0 1.4rem;
+}
+.table-wrap table {
+  margin: 0;
+}
 table {
   width: 100%;
   border-collapse: collapse;
@@ -133,7 +170,16 @@ th, td {
   text-align: left;
   vertical-align: top;
 }
-th { background: var(--surface); color: var(--primary); font-weight: 700; }
+th {
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .table-wrap table { min-width: 440px; }
+}
+
 .faq-item {
   padding: 0.85rem 1rem;
   margin-bottom: 0.8rem;
@@ -173,7 +219,10 @@ th { background: var(--surface); color: var(--primary); font-weight: 700; }
 }
 .site-footer p { margin: 0.35rem 0; }
 
-/* 門市與品項實景照片版型（固定 16:9 比例，零 CLS 版面跳動） */
+/* 門市與品項實景照片版型（歸零 figure 預設縮排＋固定 16:9 比例，零 CLS 版面跳動） */
+figure {
+  margin: 0;
+}
 img {
   max-width: 100%;
   height: auto;
