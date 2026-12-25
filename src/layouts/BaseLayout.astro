@@ -9,10 +9,11 @@ const {
   description = siteConfig.defaultDescription,
   summary = '',
   datePublished = '2026-12-23',
-  lastmod = '2026-12-23',
+  lastmod = '2026-12-26',
   robots = 'index, follow',
   schema_type = 'Article',
   image = '',
+  imageAlt = '',
   faqs = [],
   isHome = false,
   is404 = false,
@@ -34,11 +35,25 @@ const baseSite = Astro.site ?? new URL(`${siteConfig.siteUrl}/`);
 const homeURL = new URL('/', baseSite).toString();
 const canonicalURL = new URL(currentPath, baseSite).toString();
 
-const rawImage = image || siteConfig.business.defaultImage || '';
-const absoluteImageURL = rawImage ? new URL(rawImage, baseSite).toString() : '';
-
 const biz = siteConfig.business;
 const bizId = `${homeURL}#localbusiness`;
+
+const rawImage = image || biz.defaultImage || '';
+const absoluteImageURL = rawImage ? new URL(rawImage, baseSite).toString() : '';
+const resolvedImageAlt = imageAlt || fullTitle;
+
+const resolvedType = isHome ? 'LocalBusiness' : schema_type;
+const isArticleType =
+  !isHome &&
+  (resolvedType === 'Article' || resolvedType === 'BlogPosting' || resolvedType === 'TechArticle');
+const ogType = isArticleType ? 'article' : 'website';
+
+const businessImageUrls = (Array.isArray(biz.images) && biz.images.length > 0
+  ? biz.images
+  : biz.defaultImage
+    ? [biz.defaultImage]
+    : []
+).map((imgPath) => new URL(imgPath, baseSite).toString());
 
 function buildLocalBusinessNode() {
   const node = {
@@ -66,7 +81,17 @@ function buildLocalBusinessNode() {
     },
     openingHoursSpecification: biz.openingHoursSpecification,
   };
-  if (absoluteImageURL) node.image = absoluteImageURL;
+  if (biz.areaServed) {
+    node.areaServed = {
+      '@type': 'City',
+      name: biz.areaServed,
+    };
+  }
+  if (businessImageUrls.length === 1) {
+    node.image = businessImageUrls[0];
+  } else if (businessImageUrls.length > 1) {
+    node.image = businessImageUrls;
+  }
   if (Array.isArray(biz.sameAs) && biz.sameAs.length > 0) node.sameAs = biz.sameAs;
   return node;
 }
@@ -94,7 +119,6 @@ function buildBreadcrumbNode() {
 
 function buildSchemaGraph() {
   const graph = [];
-  const resolvedType = isHome ? 'LocalBusiness' : schema_type;
 
   if (isHome || resolvedType === 'LocalBusiness') {
     graph.push(buildLocalBusinessNode());
@@ -124,7 +148,7 @@ function buildSchemaGraph() {
       })),
     });
     graph.push(buildBreadcrumbNode());
-  } else if (resolvedType === 'Article' || resolvedType === 'BlogPosting' || resolvedType === 'TechArticle') {
+  } else if (isArticleType) {
     const articleNode = {
       '@type': resolvedType,
       headline: title,
@@ -167,8 +191,9 @@ function buildSchemaGraph() {
   };
 }
 
-const safeJsonLd = JSON.stringify(buildSchemaGraph(), null, 2).replace(/</g, '\\u003c');
+const safeJsonLd = JSON.stringify(buildSchemaGraph(), null, 2).replace(/</g, '\u003c');
 const currentCrumb = breadcrumbLabel || title;
+const cssHref = `/assets/css/style.css?v=${siteConfig.cssVersion || '20261226'}`;
 ---
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -180,19 +205,30 @@ const currentCrumb = breadcrumbLabel || title;
   <meta name="robots" content={is404 ? 'noindex, follow' : robots} />
   {!is404 && <meta name="last-modified" content={formattedLastmod} />}
   {!is404 && <link rel="canonical" href={canonicalURL} />}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:site_name" content={siteConfig.siteName} />
-  <meta property="og:type" content={isHome ? 'website' : 'article'} />
+  <meta property="og:type" content={ogType} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   {!is404 && <meta property="og:url" content={canonicalURL} />}
   {absoluteImageURL && <meta property="og:image" content={absoluteImageURL} />}
+  {absoluteImageURL && <meta property="og:image:width" content="1200" />}
+  {absoluteImageURL && <meta property="og:image:height" content="675" />}
+  {absoluteImageURL && <meta property="og:image:alt" content={resolvedImageAlt} />}
 
-  <link rel="stylesheet" href="/assets/css/style.css" />
+  <meta name="twitter:card" content={absoluteImageURL ? 'summary_large_image' : 'summary'} />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  {absoluteImageURL && <meta name="twitter:image" content={absoluteImageURL} />}
+
+  <link rel="stylesheet" href={cssHref} />
   {!is404 && <script type="application/ld+json" set:html={safeJsonLd} />}
 </head>
 <body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/">{biz.name}<span>（{biz.alternateName}）</span></a>
@@ -206,7 +242,7 @@ const currentCrumb = breadcrumbLabel || title;
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     {!isHome && !is404 && (
       <nav aria-label="麵包屑導覽" class="breadcrumb">
         <a href="/">首頁</a>
