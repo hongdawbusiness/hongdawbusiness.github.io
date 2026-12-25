@@ -3,10 +3,12 @@ layout: ../layouts/BaseLayout.astro
 pageTitle: "現場採購常見問題 FAQ（付款、發票、營業時間）｜宏達食品材料行"
 title: "宏達食品材料行現場採購常見問題 FAQ"
 breadcrumbLabel: "常見問題 FAQ"
-description: "彙整宏達食品材料行（臺南東區崇學路170號）最常被詢問的營業時間、公休日、現金付款限制、統一發票開立與品項現貨確認方式。"
+description: "彙整宏達食品材料行（臺南東區崇學路 170 號）營業時間、週日公休、僅收現金、統一發票開立與電話確認現貨等 6 大採購常見問題。"
 summary: "整理到宏達食品材料行採購前最關鍵的 6 個問題：營業時間、週日公休、僅收現金、可開統一發票、地址座標與電話確認現貨方式。"
+image: "/assets/images/hongda-storefront-chongxue.webp"
+imageAlt: "宏達食品材料行臺南東區崇學路170號門市外觀與綠色直立招牌"
 datePublished: "2026-12-23"
-lastmod: "2026-12-23"
+lastmod: "2026-12-26"
 schema_type: "FAQPage"
 faqs:
   - question: "宏達食品材料行的營業時間與公休日為何？"
@@ -22,8 +24,6 @@ faqs:
   - question: "如何確認店內是否有我要的特定食品材料或免洗規格？"
     answer: "因食品原物料與免洗耗材規格繁多，現場常備品牌與當日庫存請於營業時間直接致電 06-2607771 向門市確認。"
 ---
-
-<!-- 本頁問答清單由上方 Frontmatter faqs 自動同步渲染至可見內文與 FAQPage JSON-LD，確保兩者 100% 一致 -->
 
 ## 延伸閱讀與門市入口
 
