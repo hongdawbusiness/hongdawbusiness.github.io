@@ -53,8 +53,8 @@ export const siteConfig = {
         closes: '17:00',
       },
     ],
-    // 【日後選填】上傳壓縮 WebP 門市照片至 public/assets/img/storefront.webp 後，填入 '/assets/img/storefront.webp'
-    defaultImage: '',
+    // 全站預設門市外觀代表圖（已壓縮為 1200x675 WebP，同步輸出至 LocalBusiness JSON-LD 與 og:image）
+    defaultImage: '/assets/images/hongda-storefront-chongxue.webp',
     // 【日後選填】若有官方 Facebook、LINE 官方帳號或 Google 商家短網址，可填入此陣列做 sameAs 實體互證
     sameAs: [],
   },
