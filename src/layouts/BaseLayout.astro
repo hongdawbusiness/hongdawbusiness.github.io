@@ -87,6 +87,9 @@ function buildLocalBusinessNode() {
       name: biz.areaServed,
     };
   }
+  if (biz.priceRange) {
+    node.priceRange = biz.priceRange;
+  }
   if (businessImageUrls.length === 1) {
     node.image = businessImageUrls[0];
   } else if (businessImageUrls.length > 1) {
