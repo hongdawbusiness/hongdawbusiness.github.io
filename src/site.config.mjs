@@ -65,7 +65,7 @@ export const siteConfig = {
       '/assets/images/hongda-store-interior-bright.webp',
     ],
     // 若日後有官方 Facebook、LINE 官方帳號或 Google 商家短網址，可填入此陣列做 sameAs 實體互證
-    sameAs: [],
+    sameAs: ['https://findbiz.nat.gov.tw/fts/business/37567267/12100000000009127667'],
   },
 
   // 全站主導覽與文末延伸閱讀清冊（皆為扁平斜線路徑，杜絕孤兒頁與斷鏈）
