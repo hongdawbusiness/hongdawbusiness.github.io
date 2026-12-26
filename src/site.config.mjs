@@ -30,6 +30,7 @@ export const siteConfig = {
     telephoneHref: 'tel:+88662607771',
     paymentAccepted: 'Cash',
     currenciesAccepted: 'TWD',
+    priceRange: '$',
     areaServed: '臺南市',
     address: {
       postalCode: '701',
