@@ -38,6 +38,9 @@ const canonicalURL = new URL(currentPath, baseSite).toString();
 const biz = siteConfig.business;
 const bizId = `${homeURL}#localbusiness`;
 
+const ga4Id = (siteConfig.analytics?.ga4MeasurementId || '').trim();
+const hasValidGa4 = /^G-[A-Z0-9]{6,20}$/.test(ga4Id) && !/^G-X+$/.test(ga4Id);
+
 const rawImage = image || biz.defaultImage || '';
 const absoluteImageURL = rawImage ? new URL(rawImage, baseSite).toString() : '';
 const resolvedImageAlt = imageAlt || fullTitle;
@@ -228,6 +231,56 @@ const cssHref = `/assets/css/style.css?v=${siteConfig.cssVersion || '20261226'}`
 
   <link rel="stylesheet" href={cssHref} />
   {!is404 && <script type="application/ld+json" set:html={safeJsonLd} />}
+
+  {hasValidGa4 && (
+    <script is:inline define:vars={{ ga4Id }}>
+      (function () {
+        var EXCLUDE_KEY = 'hongda_ga_exclude';
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('dev_exclude') === '1') {
+          try { localStorage.setItem(EXCLUDE_KEY, '1'); } catch (e) {}
+          alert('已啟用本裝置 GA4 內部流量排除');
+        } else if (params.get('dev_exclude') === '0') {
+          try { localStorage.removeItem(EXCLUDE_KEY); } catch (e) {}
+          alert('已解除本裝置 GA4 內部流量排除');
+        }
+        var excluded = false;
+        try { excluded = localStorage.getItem(EXCLUDE_KEY) === '1'; } catch (e) {}
+        if (excluded) {
+          window['ga-disable-' + ga4Id] = true;
+          return;
+        }
+        var debugMode = params.get('debug_mode') === '1';
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        window.gtag = gtag;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4Id);
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', ga4Id, debugMode ? { debug_mode: true } : {});
+
+        document.addEventListener('click', function (ev) {
+          var el = ev.target && ev.target.nodeType === 1 ? ev.target : (ev.target && ev.target.parentElement);
+          var a = el && el.closest ? el.closest('a[href]') : null;
+          if (!a) return;
+          var href = (a.getAttribute('href') || '').trim();
+          if (/^tel:/i.test(href)) {
+            gtag('event', 'contact_phone_click', {
+              contact_method: 'phone_call',
+              page_path: window.location.pathname
+            });
+          } else if (/^https?:\/\/(www\.)?(google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(href)) {
+            gtag('event', 'contact_map_click', {
+              map_action: 'google_maps_directions',
+              page_path: window.location.pathname
+            });
+          }
+        }, { passive: true });
+      })();
+    </script>
+  )}
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳至主要內容</a>
