@@ -4,7 +4,9 @@
 // ============================================================================
 const env = globalThis.process?.env ?? {};
 
-export const siteConfig = {
+export const siteConfig = {analytics: {
+    ga4MeasurementId: 'G-3ZKPWB7XSL',
+  },
   // 正式網站根網址（結尾不可加斜線 /；CI 部署時優先讀取 env.SITE_URL）
   siteUrl: (env.SITE_URL || 'https://hongdawbusiness.github.io').replace(/\/+$/, ''),
 
