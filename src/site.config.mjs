@@ -20,7 +20,7 @@ export const siteConfig = {analytics: {
   alternateName: '宏達商行',
   authorName: '宏達食品材料行（宏達商行）',
   defaultDescription:
-    '宏達食品材料行（統編37567267）位於臺南東區崇學路170號，專營食品材料與免洗批發；週日公休、僅收現金、可開統一發票，電話06-2607771。',
+    '宏達食品材料行（統編37567267）位於臺南東區崇學路170號，專營食品材料與免洗批發；週日公休、僅收現金、可開統一發票，電話06-2902612。',
 
   // 門市結構化實體資料（100% 同步輸出至 LocalBusiness JSON-LD）
   business: {
